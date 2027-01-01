@@ -1,5 +1,8 @@
 # Nhật ký thay đổi MonKey
 
+## v1.15.2
+- App chỉ kiểm tra bản mới khi bạn bấm nút kiểm tra cập nhật, không tự hiện thông báo.
+
 ## v1.15.1
 - Bấm "Xong" khi xem trước: Cài đặt giữ nguyên vị trí đang xem, không nhảy lên đầu.
 - Xem trước bàn phím một tay có nút Trái / Phải để đổi bên xem.

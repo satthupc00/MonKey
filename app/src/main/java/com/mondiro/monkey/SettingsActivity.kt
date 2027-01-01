@@ -44,7 +44,7 @@ class SettingsActivity : Activity() {
         findViewById<Button>(R.id.btnPick).setOnClickListener {
             (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
         }
-        findViewById<Button>(R.id.btnUpdate).setOnClickListener { checkUpdate(manual = true) }
+        findViewById<Button>(R.id.btnUpdate).setOnClickListener { checkUpdate() }
 
         setupPreview()
         // Thanh có xem trước: TWO = bàn phím vòng cung, ONE = bàn phím một tay
@@ -84,7 +84,6 @@ class SettingsActivity : Activity() {
         slider(R.id.seekVibrate, R.id.valVibrate, 0, 100, prefs.vibrateStrength, "") { prefs.vibrateStrength = it }
         toggle(R.id.swPosture, prefs.autoPosture) { prefs.autoPosture = it }
 
-        checkUpdate(manual = false)
         if (intent.getBooleanExtra(EXTRA_REQUEST_MIC, false)) askMicPermission()
     }
 
@@ -210,21 +209,21 @@ class SettingsActivity : Activity() {
 
     // ================= Cập nhật =================
 
-    private fun checkUpdate(manual: Boolean) {
-        if (manual) Toast.makeText(this, "Đang kiểm tra…", Toast.LENGTH_SHORT).show()
+    private fun checkUpdate() {
+        Toast.makeText(this, "Đang kiểm tra…", Toast.LENGTH_SHORT).show()
         thread {
             val r = Updater.fetchLatest()
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 when {
-                    r == null -> if (manual) toast("Không kiểm tra được, hãy thử lại khi có mạng")
+                    r == null -> toast("Không kiểm tra được, hãy thử lại khi có mạng")
                     Updater.isNewer(r.version, BuildConfig.VERSION_NAME) -> {
                         latest.visibility = View.GONE
                         askUpdate(r)
                     }
                     else -> {
                         latest.visibility = View.VISIBLE
-                        if (manual) toast("Bạn đang dùng bản mới nhất")
+                        toast("Bạn đang dùng bản mới nhất")
                     }
                 }
             }
@@ -234,7 +233,7 @@ class SettingsActivity : Activity() {
     private fun askUpdate(r: Updater.Release) {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Có bản mới v${r.version}")
-            .setMessage(r.notes.ifBlank { "Bản cập nhật mới của MonKey." })
+            .setMessage("Tải và cài bản mới của MonKey?")
             .setPositiveButton("Cập nhật") { _, _ -> startUpdate(r) }
             .setNegativeButton("Để sau", null)
             .show()
